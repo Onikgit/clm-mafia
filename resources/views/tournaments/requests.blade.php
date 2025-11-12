@@ -32,7 +32,7 @@
                         </div>
                         <div class="user-details">
                             <div class="div23">{{ $req->applicant->name }}</div>
-                            <div class="div24">Рейтинг: {{ $req->applicant->rating ?? 0}} • Игр: {{ $req->applicant->games ?? 0 }}</div>
+                            <div class="div24">Рейтинг: {{ $req->applicant->rating ?? 0}} • Игр: {{ $req->applicant->games()->count() ?? 0 }}</div>
     {{--                        • Рег: {{ $req->user->created_at->format('Y.m.d')  }}--}}
                         </div>
                     </div>
