@@ -24,6 +24,9 @@ use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\PlayerPagesController;
 use App\Http\Controllers\GamePagesController;
 use App\Http\Controllers\ClubPagesController;
+use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ArticlePagesController;
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
@@ -379,4 +382,35 @@ Route::get('/manage/clubs', [ClubPagesController::class, 'index'])
 //
 //Route::get('/telegram/data', [TelegramController::class, 'getData'])
 //    ->middleware('telegram.bot');
+
+
+// ========== ARTICLES MODULE ==========
+
+// Public routes for articles
+Route::get('/articles', [ArticlePagesController::class, 'index'])
+    ->name('articles.public.index');
+
+Route::get('/articles/{article:slug}', [ArticlePagesController::class, 'show'])
+    ->name('articles.show');
+
+Route::get('/categories/{category:slug}', [ArticlePagesController::class, 'category'])
+    ->name('categories.show');
+
+// Admin routes for articles management
+Route::middleware(['auth'])->prefix('manage')->group(function () {
+    // Articles CRUD - using ID instead of slug
+    Route::get('/articles', [ArticleController::class, 'index'])->name('manage.articles.index');
+    Route::get('/articles/create', [ArticleController::class, 'create'])->name('manage.articles.create');
+    Route::post('/articles', [ArticleController::class, 'store'])->name('manage.articles.store');
+    Route::get('/articles/{article}/edit', [ArticleController::class, 'edit'])->name('manage.articles.edit');
+    Route::put('/articles/{article}', [ArticleController::class, 'update'])->name('manage.articles.update');
+    Route::delete('/articles/{article}', [ArticleController::class, 'destroy'])->name('manage.articles.destroy');
+
+    // Upload images for Trix editor
+    Route::post('/articles/upload-image', [ArticleController::class, 'uploadImage'])
+        ->name('manage.articles.upload-image');
+
+    // Categories CRUD
+    Route::resource('categories', CategoryController::class);
+});
 

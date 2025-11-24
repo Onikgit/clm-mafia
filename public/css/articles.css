@@ -1,0 +1,300 @@
+/* Общие стили для страниц статей */
+.content-main {
+    max-width: 1200px;
+    margin: 20px auto 20px auto;
+    padding: 2rem;
+    min-height: 800px;
+    min-width: 800px;
+}
+
+.content-main h1,
+.content-main h2,
+.content-main h3 {
+    color: #e0e0e0;
+}
+
+.content-main p {
+    color: #d0d0d0;
+}
+
+/* Избранные статьи */
+.featured-articles {
+    margin-bottom: 3rem;
+    width: 100%;
+}
+.all-articles {
+    margin-bottom: 3rem;
+    width: 100%;
+}
+
+/* Сетка статей */
+.articles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+    margin: 2rem 0;
+}
+
+.articles-grid.featured {
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+}
+
+/* Карточка статьи */
+.article-card {
+    background: #2a2a2a;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.article-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    border-color: #4a4a4a;
+}
+
+.article-thumbnail {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.article-content {
+    padding: 1.5rem;
+}
+
+.article-category {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background-color: #007bff;
+    color: white;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+}
+
+.article-card h3 {
+    margin: 0.5rem 0;
+}
+
+.article-card h3 a {
+    color: #e0e0e0;
+    text-decoration: none;
+}
+
+.article-card h3 a:hover {
+    color: #007bff;
+}
+
+.article-excerpt {
+    color: #999;
+    margin: 1rem 0;
+}
+
+.article-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: #777;
+    border-top: 1px solid #3a3a3a;
+    padding-top: 1rem;
+}
+
+/* Фильтр категорий */
+.categories-filter {
+    margin: 2rem 0;
+}
+
+.categories-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.category-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: #2a2a2a;
+    border: 1px solid #3a3a3a;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #e0e0e0;
+    transition: all 0.2s;
+}
+
+.category-link:hover {
+    background-color: #3a3a3a;
+    border-color: #4a4a4a;
+}
+
+.category-link.active {
+    background-color: #ff3c3c;
+    color: white;
+    border-color: #ff3c3c;
+}
+.category-link.active:hover {
+    color: black;
+}
+
+/* Пагинация */
+.pagination {
+    margin-top: 2rem;
+}
+
+/* Детальная страница статьи */
+.article-detail {
+    background: #2a2a2a;
+    border-radius: 8px;
+    padding: 1px 0px 5px 0px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    border: 1px solid #3a3a3a;
+    width: 100%;
+}
+
+.article-header {
+    margin-bottom: 2rem;
+    border-radius: 8px;
+}
+
+.article-detail h1 {
+    font-size: 2.5rem;
+    margin: 1rem 0;
+    line-height: 1.2;
+    color: #e0e0e0;
+    padding: 0px 15px;
+
+}
+
+.article-main-image {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 2rem 0;
+}
+
+.article-body {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: #d0d0d0;
+    padding: 0px 30px;
+}
+
+.article-body h2 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    color: #e0e0e0;
+}
+
+.article-body h3 {
+    color: #e0e0e0;
+}
+
+.article-body p {
+    margin-bottom: 1.5rem;
+}
+
+.article-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    margin: 1.5rem 0;
+}
+
+.article-body ul,
+.article-body ol {
+    margin: 1rem 0;
+    padding-left: 2rem;
+}
+
+.article-body li {
+    margin-bottom: 0.5rem;
+}
+
+.article-body strong {
+    color: #f0f0f0;
+}
+
+.article-footer {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 2px solid #3a3a3a;
+}
+
+.article-tags {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.tag {
+    padding: 0.5rem 1rem;
+    background-color: #3a3a3a;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #e0e0e0;
+    border: 1px solid #4a4a4a;
+}
+
+.tag:hover {
+    background-color: #4a4a4a;
+}
+
+.article-navigation {
+    margin-top: 3rem;
+    text-align: center;
+}
+
+/* Кнопки */
+.btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.btn-secondary {
+    background-color: #3a3a3a;
+    color: #e0e0e0;
+    border: 1px solid #4a4a4a;
+}
+
+.btn-secondary:hover {
+    background-color: #4a4a4a;
+}
+
+/* Заголовок категории */
+.category-header {
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.category-header h1 {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 1rem 0;
+    color: white;
+}
+
+.category-description {
+    font-size: 1.125rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+/* Статьи категории */
+.category-articles {
+    margin-top: 2rem;
+}
+
+.clm-border{
+    max-width: 740px;
+}

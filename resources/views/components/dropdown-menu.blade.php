@@ -1,4 +1,4 @@
-<div x-data="dropdownMenu('{{ $menuOwnerId }}')" style="position: relative;">
+<div x-data="dropdownMenu('{{ $menuOwnerId }}')">
     <!-- Dropdown Menu -->
     <div
         x-show="open"
@@ -6,13 +6,13 @@
         class="dropdwown-select-options"
         style="
             position: absolute;
-            left:-10rem;
-            /*background: white;*/
-            /*border: 1px solid #ddd;*/
-            /*min-width: 150px;*/
+            left: 0;
+            top: 100%;
             font-size: 1rem;
             width: auto;
             z-index: 1000;
+            margin-top: 0.5rem;
+            min-width: 100px;
         "
     >
         @foreach($menuItems as $item)

@@ -49,6 +49,13 @@ class SuperAdminController extends Controller
             'active' => false,
         ],
 
+        [
+            'name' => 'Статьи',
+            'action' => 'articles',
+            'handler' => 'window.location.href = "/manage/articles";',
+            'active' => false,
+        ],
+
 
     ];
     public function dashboard()
