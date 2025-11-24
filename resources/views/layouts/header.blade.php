@@ -16,26 +16,48 @@
         <span class="menu-item {{ request()->is('tournaments*') ? 'active' : '' }}">
             <a href="/tournaments">Турниры </a>
         </span>
+        <div style="position: relative; display: flex; align-items: center;">
+            <span class="menu-item {{ request()->is('articles*') ? 'active' : '' }}" id="info-menu">
+                <a href="#">Информация</a>
+            </span>
+
+            @if(isset($featuredArticles) && $featuredArticles->count() > 0)
+                <x-dropdown-menu
+                    name="info-menu"
+                    :menu-owner-id="'info-menu'"
+                    :menu-items="$featuredArticles->map(function($article) {
+                        return [
+                            'label' => $article->title,
+                            'link' => route('articles.show', $article->slug),
+                            'icon' => 'article'
+                        ];
+                    })->toArray()"
+                    selected="self"
+                />
+            @endif
+        </div>
     </nav>
 
     @if (Route::has('login'))
         <nav class="action-buttons">
             @auth
 
-                <a
+                <div style="position: relative; display: inline-block;">
+                    <a
 {{--                        href="{{ url('/dashboard') }}"--}}
-                        class=""
-                        id="user-menu"
-                >
-                    @include('users.avatar', ['user' => auth()->user(), 'class' => 'menu-avatar'])
-                </a>
+                            class=""
+                            id="user-menu"
+                    >
+                        @include('users.avatar', ['user' => auth()->user(), 'class' => 'menu-avatar'])
+                    </a>
 
-                <x-dropdown-menu
-                    name="user-menu"
-                    :menu-owner-id="'user-menu'"
-                    :menu-items="$menuItems"
-                    selected="self"
-                />
+                    <x-dropdown-menu
+                        name="user-menu"
+                        :menu-owner-id="'user-menu'"
+                        :menu-items="$menuItems"
+                        selected="self"
+                    />
+                </div>
 
             @else
                 <span class="login">

@@ -7,6 +7,7 @@ use App\Http\View\Composers\HeaderMenuComposer;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Pagination\Paginator;
+use App\Models\Article;
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -25,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.header', function ($view) {
             if (app()->isBooted()) { // Ensure app is fully booted
                 $view->with('menuItems', $this->getMenuItems());
+                $view->with('featuredArticles', $this->getFeaturedArticles());
             }
         });
 
@@ -73,5 +75,18 @@ class AppServiceProvider extends ServiceProvider
         ];
 
         return $menuItems;
+    }
+
+    /**
+     * Получить избранные статьи для меню.
+     */
+    public function getFeaturedArticles()
+    {
+        return Article::published()
+            ->featured()
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('published_at', 'desc')
+            ->limit(5)
+            ->get(['id', 'title', 'slug']);
     }
 }
