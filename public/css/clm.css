@@ -1681,3 +1681,9 @@ div#login-form {
     background-color: #ef4444 !important;
     color: white !important;
 }
+#tournament-games-data .data-title{
+    color: #ff3c3c;
+    font-weight: bold;
+    font-size: 20px;
+    margin: 10px 0px;
+}

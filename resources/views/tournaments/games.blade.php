@@ -23,16 +23,20 @@
 
     </div>
     <div class="data">
+
         @php
             $tablesCount = max(1, floor($tournament->players_quota / 10));
             $gameNumber = 0;
         @endphp
 
-        @foreach($tournament->events as $event)
-            <div > {{ $event->name }} </div>
-            <div > {{ $event->date_start_display }}  <span class="text-gray-500">({{ $event->date_start->translatedFormat('l') }})</span></div>
 
-            <div > {{ $event->description }} </div>
+        @foreach($tournament->events as $event)
+            <div class="data-title">
+                <div > {{ $event->name }} </div>
+                <div > {{ $event->date_start_display }}  <span class="text-gray-500">({{ $event->date_start->translatedFormat('l') }})</span></div>
+
+                <div > {{ $event->description }} </div>
+            </div>
             <div class="flex-column gap-1">
                 <div class="flex-start gap-1 space-between ">
                     @for($i=1; $i <= $event->tables; $i++)

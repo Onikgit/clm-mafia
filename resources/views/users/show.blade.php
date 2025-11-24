@@ -90,6 +90,15 @@
                             :readonly="$mode === 'show'"
                             label="Город"
                         />
+
+                        <x-custom-dropdown
+                            name="player_level"
+                            :options="$playerLevels"
+                            selected="{{ old('player_level', $user->player_level ?? 'beginner') }}"
+                            placeholder="Новичок"
+                            :readonly="$mode === 'show' || (!auth()->user()->isSuperAdmin() && !auth()->user()->isAdmin())"
+                            label="Уровень игрока"
+                        />
                     </div>
 
                     @if($mode === 'create')

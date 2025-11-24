@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Game;
 use App\Models\GameParticipant;
+use App\Models\TournamentParticipant;
 use App\Models\User;
 use App\Models\City;
 use Illuminate\Support\Str;
@@ -546,11 +547,38 @@ class GamePagesController extends Controller
                         'score_total' => $scores['score_total'] ?? 0,
                         'mark' => $scores['mark'] ?? 'zero',
                         'mark_number' => Game::MARK_OPTIONS[$scores['mark'] ?? 'zero'],
+                        'score_count_flag' => '1',
                     ]
                 );
             }
 
             $currentProps = $nextPhase;
+
+            // Пометить игру как завершенную
+            $game->is_finished = 1;
+            $game->save();
+
+            // Обновить статистику турнирных участников
+            $tournamentId = $game->event->tournament_id ?? null;
+            if ($tournamentId) {
+                // Получаем всех участников игры
+                $gameParticipants = GameParticipant::where('game_id', $game->id)
+                    ->whereNotNull('user_id')
+                    ->get();
+
+                foreach ($gameParticipants as $participant) {
+                    // Найти или создать запись в tournament_participants
+                    $tournamentParticipant = TournamentParticipant::firstOrCreate(
+                        [
+                            'tournament_id' => $tournamentId,
+                            'user_id' => $participant->user_id
+                        ]
+                    );
+
+                    // Обновить статистику
+                    $tournamentParticipant->updateStatistics();
+                }
+            }
 //
 //            $currentProps = [
 //                'phase' => 'finished',

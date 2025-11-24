@@ -41,6 +41,7 @@ class User extends Authenticatable
         'email_verified_at',
         'email_verification_token',
         'google_id',
+        'player_level',
     ];
 
     /**
@@ -244,6 +245,20 @@ class User extends Authenticatable
             return $isJudge || $this->isClubAdmin($tournament->club->id);
         });
     }
+
+    // Проверка на главного судью турнира
+    public function isTournamentMainJudge($tournament)
+    {
+        return once(function () use ($tournament) {
+
+            $isMainJudge = $tournament->judges()
+                ->where('user_id', $this->id)
+                ->wherePivot('type', 'principal_judge')
+                ->exists();
+
+            return $isMainJudge || $this->isClubAdmin($tournament->club->id);
+        });
+    }
     static public function saveAvatar($request, $user = null)
     {
         // Generate random filename with .png extension
@@ -335,6 +350,69 @@ class User extends Authenticatable
         $result[] = $total;
 
         return implode(' / ', $result);
+    }
+
+    /**
+     * Получить числовое значение уровня игрока
+     */
+    public function getPlayerLevelValue(): int
+    {
+        return Tournament::PLAYER_LEVELS[$this->player_level] ?? 1;
+    }
+
+    /**
+     * Получить название уровня игрока
+     */
+    public function getPlayerLevelName(): string
+    {
+        return Tournament::PLAYER_LEVEL_NAMES[$this->player_level] ?? 'Новичок';
+    }
+
+    /**
+     * Проверить, может ли игрок участвовать в турнире
+     */
+    public function canJoinTournament(Tournament $tournament): bool
+    {
+        $playerLevel = $this->getPlayerLevelValue();
+        $requiredLevel = $tournament->getRequiredLevelValue();
+
+        return $playerLevel >= $requiredLevel;
+    }
+
+    /**
+     * Scope для подсчета рейтинга игроков за указанный год
+     */
+    public function scopeWithRating($query, int $year)
+    {
+        return $query->select([
+            'users.*',
+            DB::raw('COALESCE(SUM(tp.final_score), 0) as final_score'),
+            DB::raw('COUNT(DISTINCT tp.tournament_id) as tournaments_count'),
+            DB::raw('COUNT(DISTINCT gp.game_id) as games_count')
+        ])
+        ->leftJoin('tournament_participants as tp', function($join) use ($year) {
+            $join->on('tp.user_id', '=', 'users.id')
+                ->whereExists(function($query) use ($year) {
+                    $query->select(DB::raw(1))
+                        ->from('tournaments as t')
+                        ->whereColumn('t.id', 'tp.tournament_id')
+                        ->whereIn('t.type', ['pro_tournament', 'tournament', 'minicap'])
+                        ->whereYear('t.date_start', $year);
+                });
+        })
+        ->leftJoin('game_participants as gp', function($join) use ($year) {
+            $join->on('gp.user_id', '=', 'users.id')
+                ->whereExists(function($query) use ($year) {
+                    $query->select(DB::raw(1))
+                        ->from('games as g')
+                        ->join('events as e', 'e.id', '=', 'g.event_id')
+                        ->join('tournaments as t2', 't2.id', '=', 'e.tournament_id')
+                        ->whereColumn('g.id', 'gp.game_id')
+                        ->where('g.is_finished', 1)
+                        ->whereYear('t2.date_start', $year);
+                });
+        })
+        ->groupBy('users.id');
     }
 
 }

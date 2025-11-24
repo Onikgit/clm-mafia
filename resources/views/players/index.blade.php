@@ -2,6 +2,26 @@
 
 @section('content')
         <div class="content-main w-40">
+            <div class="flex-row gap-1 mb-2">
+                <form method="GET" action="{{ route('players.index') }}" class="flex-row gap-1" id="filterForm">
+                    <label for="year">Год:</label>
+                    <select name="year" id="year" onchange="this.form.submit()">
+                        @for($y = date('Y'); $y >= 2020; $y--)
+                            <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
+                        @endfor
+                    </select>
+
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox"
+                               name="average"
+                               id="average"
+                               value="1"
+                               {{ request('average') ? 'checked' : '' }}
+                               onchange="this.form.submit()">
+                        <label for="average">Средний балл</label>
+                    </div>
+                </form>
+            </div>
             <div class="content-table">
                 <div class="table-head flex-row gap-1 border-bottom">
                     <div class="col-1 w-15">Игрок</div>
@@ -84,10 +104,10 @@
                         </div>
 
                         @foreach ($cols as $idx => $col)
-                            <div  class="{{ $col->class ?? 'w-10' }}">{{ data_get($user, $col->prop, $col->default ?? '') }}</div>
+                            <div  class="{{ $col->class ?? 'w-10' }}">{{ number_format(data_get($user, $col->prop, $col->default ?? 0), 2) }}</div>
                         @endforeach
-                            <div  class="w-5 center">{{ $user->games->count() }}</div>
-                            <div  class="w-5 center">{{ $user->tournaments->count() }}</div>
+                            <div  class="w-5 center">{{ $user->games_count ?? 0 }}</div>
+                            <div  class="w-5 center">{{ $user->tournaments_count ?? 0 }}</div>
                         </div>
                     @endforeach
                 </div>
@@ -104,6 +124,67 @@
 
 @push('styles')
     <style>
+        .flex-row.gap-1.mb-2 {
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .flex-row.gap-1.mb-2 label {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .flex-row.gap-1.mb-2 select {
+            background-color: #1a1a1a;
+            color: #fff;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .flex-row.gap-1.mb-2 select:hover {
+            border-color: #ff9000;
+            background-color: #252525;
+        }
+
+        .flex-row.gap-1.mb-2 select:focus {
+            border-color: #ff9000;
+            box-shadow: 0 0 0 3px rgba(255, 144, 0, 0.1);
+        }
+
+        .flex-row.gap-1.mb-2 select option {
+            background-color: #1a1a1a;
+            color: #fff;
+            padding: 8px;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 20px;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #ff9000;
+        }
+
+        .checkbox-wrapper label {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+        }
+
         .user-row {
             /*display: grid;*/
             grid-template-columns: auto auto 1fr auto;

@@ -40,6 +40,15 @@
                         :readonly="$mode === 'show'"
                     />
 
+                    <x-custom-dropdown
+                        name="type"
+                        :options="$tournamentTypes"
+                        selected="{{ old('type', $tournament->type ?? 'tournament') }}"
+                        placeholder="<empty>"
+                        label="Тип турнира"
+                        :readonly="$mode === 'show'"
+                    />
+
                     <x-synchronized-input
                         name="location"
                         label="Локация (адрес)"
@@ -108,6 +117,8 @@
                         label="Этап"
                         :readonly="$mode === 'show'"
                     />
+
+
                     {{--        <input type="text" name="name" placeholder="City Name" required>--}}
 
                     <button class="hidden" type="submit">Save</button>

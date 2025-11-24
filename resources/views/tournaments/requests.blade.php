@@ -31,8 +31,19 @@
                             @endif
                         </div>
                         <div class="user-details">
-                            <div class="div23">{{ $req->applicant->name }}</div>
-                            <div class="div24">Рейтинг: {{ $req->applicant->rating ?? 0}} • Игр: {{ $req->applicant->games()->count() ?? 0 }}</div>
+                            <div class="div23">
+                                {{ $req->applicant->name }}
+                                @if(!$tournament->canUserJoin($req->applicant))
+                                    <span style="color: #ff6b6b;" title="Уровень игрока не соответствует требованиям турнира">⚠️</span>
+                                @endif
+                            </div>
+                            <div class="div24">
+                                Уровень: {{ $req->applicant->getPlayerLevelName() }}
+                                @if(!$tournament->canUserJoin($req->applicant))
+                                    <span style="color: #ff6b6b;">(Требуется: {{ $tournament->getRequiredLevelName() }})</span>
+                                @endif
+                                • Рейтинг: {{ $req->applicant->rating ?? 0}} • Игр: {{ $req->applicant->games()->count() ?? 0 }}
+                            </div>
     {{--                        • Рег: {{ $req->user->created_at->format('Y.m.d')  }}--}}
                         </div>
                     </div>

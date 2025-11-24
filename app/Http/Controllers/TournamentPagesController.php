@@ -138,6 +138,7 @@ class TournamentPagesController extends Controller
         $sidebarMenu = $this->getSidebarMenu(session('tab') ?? 'info');
 
         $stats = $tournament->getResultsTable();
+        
         return view('tournaments.show', [
             compact('tournament'),
             'layout' => $layout,
@@ -279,6 +280,7 @@ class TournamentPagesController extends Controller
         $layout = request()->header('X-Ajax-Request') ? 'layouts.ajax' : 'layouts.app';
 
         $validated = $request->validate([
+            'events' => 'required|array',
             'events.*.id' => 'required|exists:events,id',
             'events.*.name' => 'required|string|max:255',
             'events.*.date_start' => 'required|date|after_or_equal:tournament.date_start',
@@ -290,7 +292,7 @@ class TournamentPagesController extends Controller
         DB::transaction(function () use ($validated, $tournament) {
             $judges = $tournament->judges()->withPivot('type')->get();
 
-            foreach ($validated['events'] as $eventData) {
+            foreach ($validated['events'] ?? [] as $eventData) {
                 $event = Event::find($eventData['id']);
 
                 // Update event details
@@ -588,6 +590,16 @@ class TournamentPagesController extends Controller
 
     public function applicationStore(Tournament $tournament)
     {
+        // Проверка уровня игрока
+        if (!$tournament->canUserJoin(auth()->user())) {
+            $playerLevel = auth()->user()->getPlayerLevelName();
+            $requiredLevel = $tournament->getRequiredLevelName();
+
+            return redirect()->route('tournaments.show', $tournament)
+                ->with('error', "Ваш уровень ({$playerLevel}) недостаточен для участия. Требуется: {$requiredLevel}")
+                ->with('tab', 'requests');
+        }
+
         $existing = RequestModel::where([
             'type_id' => RequestType::where('slug', 'tournament_join')->first()->id,
             'applicant_id' => auth()->user()->id,
@@ -623,6 +635,17 @@ class TournamentPagesController extends Controller
 
         // Only process if pending
         if ($request->status === 'pending') {
+            // Проверка уровня игрока
+            $applicant = $request->applicant;
+            if (!$tournament->canUserJoin($applicant)) {
+                $playerLevel = $applicant->getPlayerLevelName();
+                $requiredLevel = $tournament->getRequiredLevelName();
+
+                return redirect()->route('tournaments.show', $tournament)
+                    ->with('error', "Уровень игрока ({$playerLevel}) не соответствует требованиям турнира. Требуется: {$requiredLevel}")
+                    ->with('tab', 'requests');
+            }
+
             DB::transaction(function () use ($request, $tournament) {
                 // Update request status
                 $request->update([

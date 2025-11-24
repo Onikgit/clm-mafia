@@ -17,6 +17,7 @@
             <div class="w-10">
                 <div class="">Игрок</div>
             </div>
+            <span class="w-3 ta-right">БT</span>
             <span class="w-3 ta-right">Б</span>
             <span class="w-3 ta-center">ПИ</span>
             <span class="w-2 ta-right">-</span>
@@ -37,15 +38,35 @@
             <div class="user-row space-between">
                 <span class="w-1">{{ $i }}</span>
                 <div class="rectangle-group">
-                    <div class="user-avatar">
+                    <div class="user-avatar" style="position: relative;">
                         <a href="/players/{{ $participant->user_id }}" >
                             <img src="{{ ($participant->avatar) ? asset('storage/' . $participant->avatar) : '/img/no-avatar.svg' }}">
                         </a>
+                        @if($participant->awards)
+                            @php
+                                $allAwards = explode(',', $participant->awards);
+                                $allowedAwards = ['best_red', 'best_black', 'mvp'];
+                                $awards = array_filter($allAwards, function($award) use ($allowedAwards) {
+                                    return in_array(trim($award), $allowedAwards);
+                                });
+                            @endphp
+                            @if(count($awards) > 0)
+                                <div class="award-badges">
+                                    @foreach($awards as $award)
+                                        <img src="{{ asset('img/game/' . trim($award) . '.png') }}"
+                                             class="award-badge"
+                                             alt="{{ trim($award) }}"
+                                             title="{{ trim($award) }}">
+                                    @endforeach
+                                </div>
+                            @endif
+                        @endif
                     </div>
                 </div>
                 <div class="user-details w-10">
                     <div >{{ $participant->name }}</div>
                 </div>
+                <span class="w-3 ta-right">{{ number_format($tournament->getPointsForPlace($i), 1,'.', '') }}</span>
                 <span class="w-3 ta-right">{{ number_format($participant->score_total ?? 0, 2,'.', '') }}</span>
                 <span class="w-3 ta-center">{{ ($participant->wins ?? 0).'/'.($participant->games_played ?? 0) }}</span>
                 <span class="w-2 ta-right">{{ formatNumber($participant->score_1 ?? 0) }}</span>
@@ -68,6 +89,7 @@
         @endforeach
 
         <div class="flex-column">
+            <span>БT = Баллы турнира</span>
             <span>Б  = Баллы итого</span>
             <span>ПИ = Побед/Игр</span>
             <span>-  = Штраф</span>
@@ -88,3 +110,30 @@
 
     </div>
 </div>
+
+<style>
+    .award-badges {
+        position: absolute;
+        top: -4px;
+        left: 80px;
+        display: flex;
+        gap: 2px;
+        flex-direction: row;
+        pointer-events: none;
+    }
+    .award-badges img{
+        width: 35px;
+        height: auto;
+    }
+
+    .award-badge {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    }
+
+    .user-avatar {
+        position: relative;
+    }
+</style>

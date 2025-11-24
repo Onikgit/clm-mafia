@@ -8,13 +8,19 @@ use App\Models\Country;
 use App\Models\City;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
 
 class ClubController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $clubs = Club::with('owner')->latest()->paginate(10);
+        $year = $request->get('year', date('Y'));
+
+        // Используем scope из модели Club
+        $clubs = Club::withRating($year)->with('owner')->paginate(10);
+
         return view('clubs.index', [
+            'year' => $year,
             ...compact('clubs'),
             'styles' => ['clubs.css']
         ]);

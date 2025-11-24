@@ -27,6 +27,16 @@ class TournamentParticipantController extends Controller
             'user_id' => 'required|exists:users,id|unique:tournament_participants,user_id,NULL,id,tournament_id,'.$tournament->id
         ]);
 
+        // Проверка уровня игрока (предупреждение для админа)
+        $user = User::find($validated['user_id']);
+        if (!$tournament->canUserJoin($user)) {
+            $playerLevel = $user->getPlayerLevelName();
+            $requiredLevel = $tournament->getRequiredLevelName();
+
+            return redirect()->route('tournaments.participants.index', $tournament)
+                ->with('warning', "Внимание! Уровень игрока ({$playerLevel}) не соответствует требованиям турнира ({$requiredLevel}). Участник добавлен принудительно.");
+        }
+
         $tournament->participants()->attach($validated['user_id']);
 
         return redirect()->route('tournaments.participants.index', $tournament)

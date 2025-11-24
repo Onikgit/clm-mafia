@@ -18,6 +18,7 @@ class TournamentController extends Controller
         return [
             'club_id' => 'nullable|exists:clubs,id',
             'name' => 'required|string|max:255',
+            'type' => 'required|string|in:club_tournament_game,club_fan_game,minicap,tournament,pro_tournament',
             'date_start' => 'required|date',
             'date_end' => 'required|date|after_or_equal:date_start',
             'location' => 'nullable|string|max:255',
@@ -62,6 +63,7 @@ class TournamentController extends Controller
             'styles' => ['tournament-form.css'],
             'tournament' => $tournament,
             'tournamentPhases' => Tournament::PHASES,
+            'tournamentTypes' => Tournament::TYPES,
         ]);
     }
 
@@ -75,6 +77,9 @@ class TournamentController extends Controller
         if (!isset($validated['club_id'])) {
             $validated['club_id'] = $club->id;
         }
+
+        // Автоматически устанавливаем required_level на основе типа турнира
+        $validated['required_level'] = Tournament::getDefaultRequiredLevel($validated['type']);
 
         $files = ['logo', 'banner', 'stream_banner'];
         foreach ($files as $file) {
@@ -107,6 +112,7 @@ class TournamentController extends Controller
             'club' => $club,
             'tournament' => $tournament,
             'tournamentPhases' => Tournament::PHASES,
+            'tournamentTypes' => Tournament::TYPES,
         ]);
     }
 
@@ -123,7 +129,7 @@ class TournamentController extends Controller
             'mode' => 'edit',
             'club' => $club,
             'tournamentPhases' => Tournament::PHASES,
-
+            'tournamentTypes' => Tournament::TYPES,
         ]);
     }
 
@@ -147,6 +153,9 @@ class TournamentController extends Controller
         if (!isset($validated['club_id']) && $request->route('club')) {
             $validated['club_id'] = $club->id;
         }
+
+        // Автоматически устанавливаем required_level на основе типа турнира
+        $validated['required_level'] = Tournament::getDefaultRequiredLevel($validated['type']);
 
 //        dd($validated);
         $files = ['logo', 'banner', 'stream_banner'];
@@ -172,5 +181,33 @@ class TournamentController extends Controller
         $this->authorize('manage_tournament', $tournament);
         $tournament->delete();
         return redirect()->route('tournaments.index')->with('success', 'Tournament deleted successfully.');
+    }
+
+    public function calculateScores(Club $club, Tournament $tournament)
+    {
+        $this->authorize('calculate_scores', $tournament);
+
+        // Проверка статуса турнира
+        if ($tournament->phase !== 'in_progress') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Подсчет очков доступен только для турниров со статусом "В процессе"'
+            ], 400);
+        }
+
+        try {
+            $resultsService = new \App\Services\TournamentResultsService();
+            $stats = $resultsService->calculateScores($tournament);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Результаты успешно подсчитаны. Обновлено участников: {$stats['participants_updated']}, Игры * кол. участников: {$stats['flags_set']}"
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ошибка при подсчете результатов: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

@@ -28,7 +28,8 @@ class GameParticipant extends Pivot
         'score_total',
         'mark',
         'mark_number',
-        'warns'
+        'warns',
+        'score_count_flag'
     ];
 
     protected $casts = [

@@ -29,15 +29,25 @@
                     <div class="detail-label">Призовой фонд:</div>
                     <div class="detail-value">{{ $tournament->prize }}</div>
                 </div>
+                <div class="group">
+                    <div class="detail-label">Требуемый уровень:</div>
+                    <div class="detail-value">{{ $tournament->getRequiredLevelName() }}</div>
+                </div>
             </div>
         </div>
         <div class="tournament-buttons-wrapper">
             <a href="/tournaments/{{ $tournament->id }}" class="btn view-btn">
                 <div class="">Подробнее</div>
             </a>
-            <a href="/tournaments/{{ $tournament->id }}?tab=requests" class="btn btn-orange register-btn">
-                <div class="">Регистрация</div>
-            </a>
+            @if($tournament->canUserJoin(auth()->user()))
+                <a href="/tournaments/{{ $tournament->id }}?tab=requests" class="btn btn-orange register-btn">
+                    <div class="">Регистрация</div>
+                </a>
+            @else
+                <span class="btn btn-reg" style="opacity: 0.8; cursor: not-allowed; width: 100%;" title="Требуется уровень: {{ $tournament->getRequiredLevelName() }}">
+                    <div class="">Требуется уровень: {{ $tournament->getRequiredLevelName() }}</div>
+                </span>
+            @endif
         </div>
     </div>
 </div>

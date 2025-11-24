@@ -72,3 +72,46 @@
 
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    async function calculateScores() {
+        const btn = document.getElementById('calculate-scores-btn');
+
+        if (!confirm('Вы уверены, что хотите подсчитать результаты турнира?')) {
+            return;
+        }
+
+        // Показываем индикатор загрузки
+        btn.disabled = true;
+        const originalText = btn.textContent;
+        btn.textContent = 'Подсчет...';
+
+        try {
+            const response = await fetch('{{ route("clubs.tournaments.calculate-scores", [$club, $tournament]) }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                alert('✓ ' + data.message);
+                window.location.reload();
+            } else {
+                alert('✗ Ошибка: ' + (data.message || 'Неизвестная ошибка'));
+            }
+        } catch (error) {
+            console.error('Ошибка при подсчете очков:', error);
+            alert('✗ Произошла ошибка при выполнении запроса');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = originalText;
+        }
+    }
+</script>
+@endpush

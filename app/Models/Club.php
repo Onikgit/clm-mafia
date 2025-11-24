@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
+use Illuminate\Support\Facades\DB;
 
 class Club extends Model
 {
@@ -117,5 +118,30 @@ class Club extends Model
         return $clubs;
     }
 
+    /**
+     * Scope для подсчета рейтинга клубов за указанный год
+     */
+    public function scopeWithRating($query, int $year)
+    {
+        return $query->select([
+            'clubs.*',
+            DB::raw('COALESCE(SUM(tp.final_score), 0) as rating'),
+            DB::raw('COUNT(DISTINCT users.id) as members_count'),
+            DB::raw('COUNT(DISTINCT tp.tournament_id) as tournaments_count')
+        ])
+        ->leftJoin('users', 'users.club_id', '=', 'clubs.id')
+        ->leftJoin('tournament_participants as tp', function($join) use ($year) {
+            $join->on('tp.user_id', '=', 'users.id')
+                ->whereExists(function($query) use ($year) {
+                    $query->select(DB::raw(1))
+                        ->from('tournaments as t')
+                        ->whereColumn('t.id', 'tp.tournament_id')
+                        ->whereIn('t.type', ['pro_tournament', 'tournament', 'minicap'])
+                        ->whereYear('t.date_start', $year);
+                });
+        })
+        ->groupBy('clubs.id')
+        ->orderByDesc('rating');
+    }
 
 }

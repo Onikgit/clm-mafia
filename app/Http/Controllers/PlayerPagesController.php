@@ -8,6 +8,7 @@ use App\Models\City;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class PlayerPagesController extends Controller
 {
@@ -88,24 +89,55 @@ class PlayerPagesController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $year = $request->get('year', date('Y'));
+        $average = $request->get('average', false);
+
         $cols = collect([
             [
                 'html' => '<span class="material-symbols-outlined">chart_data</span>',
-                'name' => "Рейтинг",
+                'name' => $average ? "Средний балл" : "Рейтинг",
                 'class' => 'w-5 center',
                 'prop' => 'rating',
                 'default' => '0',
             ],
-
-
-
         ])->map(fn($item) => (object)$item);
-        $users = User::latest()->paginate(30);
+
+        // Используем scope из модели User
+        $users = User::withRating($year)->get();
+
+        // Рассчитываем рейтинг (средний балл или total)
+        $users = $users->map(function($user) use ($average) {
+            if ($average && $user->games_count > 0) {
+                $user->rating = round($user->final_score / $user->games_count, 2);
+            } else {
+                $user->rating = $user->final_score;
+            }
+            return $user;
+        });
+
+        // Сортируем по рейтингу
+        $users = $users->sortByDesc('rating')->values();
+
+        // Пагинация вручную
+        $perPage = 30;
+        $currentPage = $request->get('page', 1);
+        $total = $users->count();
+        $users = $users->slice(($currentPage - 1) * $perPage, $perPage)->values();
+
+        $users = new \Illuminate\Pagination\LengthAwarePaginator(
+            $users,
+            $total,
+            $perPage,
+            $currentPage,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
 
         return view('players.index', [
             'cols' => $cols,
+            'year' => $year,
+            'average' => $average,
             ...compact('users'),
         ]);
     }

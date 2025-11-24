@@ -243,6 +243,7 @@ class Game extends Model
         'judge_id',
         'table',
         'code',
+        'is_finished',
     ];
 
     protected $casts = [

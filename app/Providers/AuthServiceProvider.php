@@ -33,6 +33,11 @@ class AuthServiceProvider extends ServiceProvider
             return $user->isTournamentJudge($tournament);
         });
 
+        Gate::define('calculate_scores', function (User $user, Tournament $tournament) {
+            // Доступ: главный судья, админ или супер-админ (через isAdmin)
+            return $user->isTournamentMainJudge($tournament) || $user->isAdmin();
+        });
+
 //        Gate::define('manage_club', function (User $user, Club $club) {
 //            dd('test manage_club');
 //            return $user->isClubAdmin($club->id);

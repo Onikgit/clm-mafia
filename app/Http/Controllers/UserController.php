@@ -80,6 +80,7 @@ class UserController extends Controller
             'clubSelector' => $clubSelector,
             'countrySelector' => $countrySelector,
             'citySelector' => $citySelector,
+            'playerLevels' => \App\Models\Tournament::PLAYER_LEVEL_NAMES,
             'styles' => ['user-show.css'],
             'user' => new User(),
             'mode' => 'create'
@@ -97,7 +98,8 @@ class UserController extends Controller
             'password' => 'required|min:8|confirmed',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'country_id' => 'nullable|exists:countries,id',
-            'city_id' => 'nullable|exists:cities,id'
+            'city_id' => 'nullable|exists:cities,id',
+            'player_level' => 'required|string|in:beginner,amateur,pro'
         ]);
 
         $validatedData =
@@ -105,6 +107,7 @@ class UserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'player_level' => $request->player_level ?? 'beginner',
         ];
 
         if ($request->hasFile('avatar')) {
@@ -133,6 +136,7 @@ class UserController extends Controller
             'clubSelector' => $clubSelector,
             'citySelector' => $citySelector,
             'countrySelector' => $countrySelector,
+            'playerLevels' => \App\Models\Tournament::PLAYER_LEVEL_NAMES,
             'styles' => ['user-show.css'],
             'countries' => Country::all(),
             'cities' => City::all(),
@@ -159,6 +163,7 @@ class UserController extends Controller
             'clubSelector' => $clubSelector,
             'citySelector' => $citySelector,
             'countrySelector' => $countrySelector,
+            'playerLevels' => \App\Models\Tournament::PLAYER_LEVEL_NAMES,
 //            'styles' => ['user-edit.css'],
             'styles' => ['user-show.css'],
             'mode' => 'edit',
@@ -179,6 +184,7 @@ class UserController extends Controller
             'clubSelector' => $clubSelector,
             'countrySelector' => $countrySelector,
             'citySelector' => $citySelector,
+            'playerLevels' => \App\Models\Tournament::PLAYER_LEVEL_NAMES,
             'layout' => $layout,
             'userListLink' => route('players.index'),
             ...compact('user'),
@@ -213,6 +219,12 @@ class UserController extends Controller
 //            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
+        // Только админы могут изменять player_level
+        if (auth()->user()->isSuperAdmin() || auth()->user()->isAdmin()) {
+            $validated['player_level'] = $request->validate([
+                'player_level' => 'required|string|in:beginner,amateur,pro'
+            ])['player_level'];
+        }
 
         $validated['club_id'] = $validated['club_id'] == 0 ? null : $validated['club_id'];
 
