@@ -769,5 +769,68 @@ class TournamentPagesController extends Controller
 
     }
 
+    // Форма для админов (AJAX)
+    public function participantDirectShowAddForm(Tournament $tournament)
+    {
+        $this->authorize('manage_tournament', $tournament);
+
+        if (request()->ajax() || request()->header('X-Ajax-Request')) {
+            return view('tournaments.participants-add-form', compact('tournament'));
+        }
+
+        abort(404);
+    }
+
+    // Добавление участника напрямую
+    public function participantDirectAddPlayer(Request $request, Tournament $tournament)
+    {
+        $this->authorize('manage_tournament', $tournament);
+
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id|unique:tournament_participants,user_id,NULL,id,tournament_id,'.$tournament->id
+        ], [
+            'user_id.required' => 'Необходимо выбрать пользователя',
+            'user_id.exists' => 'Выбранный пользователь не существует',
+            'user_id.unique' => 'Этот пользователь уже добавлен в турнир'
+        ]);
+
+        $user = User::find($validated['user_id']);
+
+        // Проверка уровня игрока (предупреждение)
+        if (!$tournament->canUserJoin($user)) {
+            $playerLevel = $user->getPlayerLevelName();
+            $requiredLevel = $tournament->getRequiredLevelName();
+
+            $tournament->participants()->attach($validated['user_id']);
+
+            // AJAX ответ
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'warning' => true,
+                    'message' => "Внимание! Уровень игрока ({$playerLevel}) не соответствует требованиям турнира ({$requiredLevel}). Участник добавлен принудительно."
+                ]);
+            }
+
+            return redirect()->route('tournaments.show', $tournament)
+                ->with('warning', "Внимание! Уровень игрока ({$playerLevel}) не соответствует требованиям турнира ({$requiredLevel}). Участник добавлен принудительно.")
+                ->with('tab', 'participants');
+        }
+
+        $tournament->participants()->attach($validated['user_id']);
+
+        // AJAX ответ
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Участник добавлен успешно.'
+            ]);
+        }
+
+        return redirect()->route('tournaments.show', $tournament)
+            ->with('success', 'Участник добавлен успешно.')
+            ->with('tab', 'participants');
+    }
+
 
 }

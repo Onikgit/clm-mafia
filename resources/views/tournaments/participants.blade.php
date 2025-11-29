@@ -4,6 +4,21 @@
         {{--                    </div>--}}
     <div class="title">
         @can('manage_tournament', $tournament)
+        <div class="flex-row gap-2 space-between w100">
+            <div class="flex">
+                <h1>Участники</h1>
+
+            </div>
+            @if(auth()->user()->isAdmin())
+                <div class="material-symbols-outlined">
+                    <x-ajax-modal
+                        endpoint="{{ route('tournaments.participants.directShowAddForm', $tournament) }}"
+                        title="Добавить участника"
+                    />
+                </div>
+            @endif
+        </div>
+
             @if($tournament->phase === 'registration')
                 @include('widgets.btn', ['btn' => (object)[
                     'name' => 'Исключить игровые пары',

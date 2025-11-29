@@ -237,6 +237,11 @@ Route::get('/tournaments/{tournament}/partcipants/{user}/remove', [TournamentPag
 Route::post('/tournaments/{tournament}/partcipants/{user}/remove', [TournamentPagesController::class, 'participantRemove'])
     ->name('tournaments.partcipants.remove');
 
+Route::get('/tournaments/{tournament}/participants/add', [TournamentPagesController::class, 'participantDirectShowAddForm'])
+    ->name('tournaments.participants.directShowAddForm');
+Route::post('/tournaments/{tournament}/participants/add', [TournamentPagesController::class, 'participantDirectAddPlayer'])
+    ->name('tournaments.participants.directAddPlayer');
+
 
 Route::get('/tournaments/{tournament}/judges/create', [TournamentPagesController::class, 'judgeCreate'])
     ->name('tournaments.judges.create');
