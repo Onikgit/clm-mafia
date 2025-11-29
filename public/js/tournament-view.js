@@ -1,10 +1,53 @@
+// Получаем ID турнира из URL
+const getTournamentId = () => {
+    const path = window.location.pathname;
+    const match = path.match(/\/tournaments\/(\d+)/);
+    return match ? match[1] : null;
+};
+
+// Ключ для localStorage
+const getStorageKey = () => {
+    const tournamentId = getTournamentId();
+    return tournamentId ? `tournament_${tournamentId}_active_tab` : null;
+};
+
+// Восстановление активной вкладки при загрузке
+document.addEventListener('DOMContentLoaded', function() {
+    const storageKey = getStorageKey();
+    if (!storageKey) return;
+
+    const savedTab = localStorage.getItem(storageKey);
+
+    if (savedTab) {
+        // Убираем активность со всех вкладок
+        document.querySelectorAll('.sidebar-menu-item.active').forEach(el => {
+            el.classList.remove('active');
+        });
+
+        // Активируем сохраненную вкладку
+        const savedMenuItem = document.querySelector(`.sidebar-menu-item[data-action="${savedTab}"]`);
+        if (savedMenuItem) {
+            savedMenuItem.classList.add('active');
+            sidebarMenuSelect(savedTab);
+        }
+    }
+});
+
 document.querySelectorAll('.sidebar-menu-item').forEach(item => {
     item.addEventListener('click', function() {
         document.querySelectorAll('.sidebar-menu-item.active').forEach(el => {
             el.classList.remove('active');
         });
         item.classList.add('active');
-        sidebarMenuSelect(this.dataset.action);
+
+        const action = this.dataset.action;
+        sidebarMenuSelect(action);
+
+        // Сохраняем выбранную вкладку в localStorage
+        const storageKey = getStorageKey();
+        if (storageKey) {
+            localStorage.setItem(storageKey, action);
+        }
     });
 });
 
@@ -14,7 +57,10 @@ function sidebarMenuSelect(action) {
         div.classList.add('hidden')
     });
 
-    document.querySelector('div#tournament-' + action+'-data').classList.remove('hidden');
+    const targetElement = document.querySelector('div#tournament-' + action + '-data');
+    if (targetElement) {
+        targetElement.classList.remove('hidden');
+    }
 }
 
 function deleteCouple(el) {
