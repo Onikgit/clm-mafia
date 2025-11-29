@@ -72,6 +72,19 @@
                         :readonly="$mode === 'show'"
                     />
 
+                    <x-synchronized-input
+                        name="contact_info"
+                        type="text"
+                        label="Как с вами связаться?"
+                        value="{{ old('contact_info', $user->contact_info ?? '') }}"
+                        placeholder="Telegram: @username, WhatsApp: +1234567890, тел: +123456789"
+                        :readonly="$mode === 'show'"
+                    />
+                    <p style="font-size: 0.875rem; color: #666; margin-top: 0.5rem; margin-bottom: 1rem;">
+                        Введите любой удобный контакт: Telegram, WhatsApp или номер телефона.<br>
+                        Эта информация нужна организаторам турниров, чтобы при необходимости быстро связаться с вами.
+                    </p>
+
                     <div class="flex-row">
                         <x-custom-dropdown
                             name="country_id"

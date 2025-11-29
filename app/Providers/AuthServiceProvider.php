@@ -26,7 +26,7 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
         Gate::define('manage_tournament', function (User $user, Tournament $tournament) {
-            return $user->isTournamentOrganizer($tournament->club->id);
+            return $user->isAdmin() || $user->isTournamentOrganizer($tournament->club_id);
         });
 
         Gate::define('host_game', function (User $user, Tournament $tournament) {

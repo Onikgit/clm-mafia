@@ -4,4 +4,5 @@ return [
     'registerBtn' => 'Register',
     'clubs' => 'Clubs',
     'users' => 'Players',
+    'judges' => 'Judges',
 ];

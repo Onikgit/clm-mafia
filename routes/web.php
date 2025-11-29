@@ -27,6 +27,7 @@ use App\Http\Controllers\ClubPagesController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ArticlePagesController;
+use App\Http\Controllers\JudgePagesController;
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
@@ -269,6 +270,9 @@ Route::get('/players', [PlayerPagesController::class, 'index'])
 
 Route::get('/players/{player}', [PlayerPagesController::class, 'show'])
     ->name('players.show');
+
+Route::get('/judges', [JudgePagesController::class, 'index'])
+    ->name('judges.index');
 
 Route::get('/games/{game}/host', [GamePagesController::class, 'host'])
     ->name('games.host');

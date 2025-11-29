@@ -91,6 +91,18 @@ class TournamentPagesController extends Controller
     {
         $query = Tournament::with('club');
 
+        // По умолчанию period = 'upcoming'
+        $period = $request->has('period') ? strtolower($request->period) : 'upcoming';
+
+        // Apply period filter (upcoming/past)
+        if ($period === 'upcoming') {
+            // Предстоящие турниры: date_start >= сегодня
+            $query->where('date_start', '>=', Carbon::today());
+        } elseif ($period === 'past') {
+            // Прошедшие турниры: date_end < сегодня
+            $query->where('date_end', '<', Carbon::today());
+        }
+
         // Apply phase filter if specified
         if ($request->has('phase') && in_array($request->phase, array_keys(Tournament::PHASES))) {
             $query->where('phase', $request->phase);
@@ -105,7 +117,8 @@ class TournamentPagesController extends Controller
             'tournaments' => $tournaments,
             'styles' => ['tournaments.css'],
             'noFooter' => true,
-            'phase' => $request?->phase ?? null // Pass to view for UI feedback
+            'phase' => $request?->phase ?? null,
+            'period' => $period // Pass period to view
         ]);
     }
 

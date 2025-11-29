@@ -210,6 +210,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:64',
             'email' => 'required|email|unique:users,email,'.$user->id,
+            'contact_info' => 'nullable|string|max:255',
 //            'password' => 'nullable|min:8|confirmed',
             'country_id' => 'nullable|exists:countries,id',
             'city_id' => 'nullable|exists:cities,id',

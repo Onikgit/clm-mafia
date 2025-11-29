@@ -17,21 +17,37 @@
             <a href="/tournaments">Турниры </a>
         </span>
         <div style="position: relative; display: flex; align-items: center;">
-            <span class="menu-item {{ request()->is('articles*') ? 'active' : '' }}" id="info-menu">
+            <span class="menu-item {{ request()->is('articles*') || request()->is('judges*') ? 'active' : '' }}" id="info-menu">
                 <a href="#">Информация</a>
             </span>
 
-            @if(isset($featuredArticles) && $featuredArticles->count() > 0)
-                <x-dropdown-menu
-                    name="info-menu"
-                    :menu-owner-id="'info-menu'"
-                    :menu-items="$featuredArticles->map(function($article) {
+            @php
+                $infoMenuItems = [];
+
+                // Добавляем статьи
+                if(isset($featuredArticles) && $featuredArticles->count() > 0) {
+                    $infoMenuItems = array_merge($infoMenuItems, $featuredArticles->map(function($article) {
                         return [
                             'label' => $article->title,
                             'link' => route('articles.show', $article->slug),
                             'icon' => 'article'
                         ];
-                    })->toArray()"
+                    })->toArray());
+                }
+
+                // Добавляем судей
+                $infoMenuItems[] = [
+                    'label' => __('clm.judges'),
+                    'link' => '/judges',
+                    'icon' => 'article'
+                ];
+            @endphp
+
+            @if(count($infoMenuItems) > 0)
+                <x-dropdown-menu
+                    name="info-menu"
+                    :menu-owner-id="'info-menu'"
+                    :menu-items="$infoMenuItems"
                     selected="self"
                 />
             @endif
