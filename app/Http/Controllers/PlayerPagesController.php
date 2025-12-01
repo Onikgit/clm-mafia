@@ -104,8 +104,8 @@ class PlayerPagesController extends Controller
             ],
         ])->map(fn($item) => (object)$item);
 
-        // Используем scope из модели User
-        $users = User::withRating($year)->get();
+        // Используем кешированную версию рейтинга
+        $users = User::getRatingCached($year);
 
         // Рассчитываем рейтинг (средний балл или total)
         $users = $users->map(function($user) use ($average) {

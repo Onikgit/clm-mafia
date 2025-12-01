@@ -46,8 +46,8 @@ class ArticlePagesController extends Controller
             abort(404);
         }
 
-        // Кэширование статьи на 1 час
-        $article = Cache::remember("article.{$article->slug}", 3600, function () use ($article) {
+        // Кэширование статьи (TTL из .env)
+        $article = Cache::remember("article.{$article->slug}", config('cache.ttl'), function () use ($article) {
             return Article::with(['category', 'user'])
                 ->where('id', $article->id)
                 ->first();

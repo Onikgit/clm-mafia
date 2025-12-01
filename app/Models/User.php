@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 
 
 class User extends Authenticatable
@@ -382,38 +383,60 @@ class User extends Authenticatable
 
     /**
      * Scope для подсчета рейтинга игроков за указанный год
+     * Использует независимые подзапросы для избежания дублирования строк
      */
     public function scopeWithRating($query, int $year)
     {
+        $yearEscaped = (int) $year;
+
         return $query->select([
             'users.*',
-            DB::raw('COALESCE(SUM(tp.final_score), 0) as final_score'),
-            DB::raw('COUNT(DISTINCT tp.tournament_id) as tournaments_count'),
-            DB::raw('COUNT(DISTINCT gp.game_id) as games_count')
-        ])
-        ->leftJoin('tournament_participants as tp', function($join) use ($year) {
-            $join->on('tp.user_id', '=', 'users.id')
-                ->whereExists(function($query) use ($year) {
-                    $query->select(DB::raw(1))
-                        ->from('tournaments as t')
-                        ->whereColumn('t.id', 'tp.tournament_id')
-                        ->whereIn('t.type', ['pro_tournament', 'tournament', 'minicap'])
-                        ->whereYear('t.date_start', $year);
-                });
-        })
-        ->leftJoin('game_participants as gp', function($join) use ($year) {
-            $join->on('gp.user_id', '=', 'users.id')
-                ->whereExists(function($query) use ($year) {
-                    $query->select(DB::raw(1))
-                        ->from('games as g')
-                        ->join('events as e', 'e.id', '=', 'g.event_id')
-                        ->join('tournaments as t2', 't2.id', '=', 'e.tournament_id')
-                        ->whereColumn('g.id', 'gp.game_id')
-                        ->where('g.is_finished', 1)
-                        ->whereYear('t2.date_start', $year);
-                });
-        })
-        ->groupBy('users.id');
+
+            // Подзапрос 1: Сумма турнирных очков
+            DB::raw('(
+                SELECT COALESCE(SUM(tp.final_score), 0)
+                FROM tournament_participants tp
+                INNER JOIN tournaments t ON t.id = tp.tournament_id
+                WHERE tp.user_id = users.id
+                    AND t.type IN ("pro_tournament", "tournament", "minicap")
+                    AND YEAR(t.date_start) = ' . $yearEscaped . '
+            ) as final_score'),
+
+            // Подзапрос 2: Количество турниров
+            DB::raw('(
+                SELECT COUNT(DISTINCT tp.tournament_id)
+                FROM tournament_participants tp
+                INNER JOIN tournaments t ON t.id = tp.tournament_id
+                WHERE tp.user_id = users.id
+                    AND t.type IN ("pro_tournament", "tournament", "minicap")
+                    AND YEAR(t.date_start) = ' . $yearEscaped . '
+            ) as tournaments_count'),
+
+            // Подзапрос 3: Количество завершенных игр
+            DB::raw('(
+                SELECT COUNT(DISTINCT gp.game_id)
+                FROM game_participants gp
+                INNER JOIN games g ON g.id = gp.game_id
+                INNER JOIN events e ON e.id = g.event_id
+                INNER JOIN tournaments t ON t.id = e.tournament_id
+                WHERE gp.user_id = users.id
+                    AND g.is_finished = 1
+                    AND YEAR(t.date_start) = ' . $yearEscaped . '
+            ) as games_count')
+        ]);
+    }
+
+    /**
+     * Получить рейтинг пользователей с кешированием
+     * TTL задается в .env через CACHE_TTL (по умолчанию 300 секунд)
+     */
+    public static function getRatingCached(int $year)
+    {
+        $cacheKey = "users_rating_{$year}";
+
+        return Cache::remember($cacheKey, config('cache.ttl'), function () use ($year) {
+            return self::withRating($year)->get();
+        });
     }
 
 }
